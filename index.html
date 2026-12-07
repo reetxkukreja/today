@@ -12,61 +12,56 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--desk:#1a1917;--paper:#f7f4ec;--ink:#1f1d1a;--mid:#6c675e;--soft:#a39e93;--rule:#cdc6b6;--red:#d2352b;
-  --y0:calc(env(safe-area-inset-top) + 96px);--pw:min(380px,calc(100% - 36px))}
+:root{--desk:#1a1917;--ink:#1f1d1a;--mid:#6c675e;--soft:#a39e93;--rule:rgba(120,110,95,.35);--red:#b8432f;
+  --pw:min(380px,calc(100% - 36px));--yb:80vh}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--desk);overscroll-behavior:none}
-body{font:15px/1.5 "Courier Prime","Courier New",monospace;color:var(--ink);-webkit-font-smoothing:antialiased;text-shadow:0 0 .5px rgba(31,29,26,.55)}
+body{font:15px/1.5 "Courier Prime","Courier New",monospace;color:var(--ink);-webkit-font-smoothing:antialiased;text-shadow:0 0 .5px rgba(31,29,26,.5)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:inherit}
 
-/* flat sheet */
-.sc{position:fixed;left:0;right:0;top:var(--y0);bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:2}
+/* the strip of paper (flat part, scrollable) */
+.sc{position:fixed;left:0;right:0;top:0;height:var(--yb);overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:2}
 .sc::-webkit-scrollbar{display:none}
-.sheet{position:relative;width:var(--pw);margin:0 auto;background:var(--paper);box-shadow:0 0 34px rgba(0,0,0,.45);will-change:transform}
-.paper{position:relative;background:var(--paper);padding:0 22px 26px}
-.paper{padding-bottom:34px}
-.paper::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 8px 10px,transparent 7px,var(--paper) 7.5px) 0 0/16px 10px repeat-x;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
-.lead{height:var(--lead)}
-.tail{height:72vh}
+#content{position:relative}
+.topsp{height:var(--yb)}
+.tearwrap{position:relative;will-change:transform}
 
-/* curl */
-.roll{position:fixed;left:0;right:0;top:0;height:var(--y0);perspective:520px;perspective-origin:50% 100%;transform-style:preserve-3d;pointer-events:none;z-index:3}
-.slice{position:absolute;left:0;right:0;overflow:hidden;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.slice .in{position:absolute;left:0;right:0;top:0;will-change:transform}
-.slice .sh{position:absolute;top:0;bottom:0;left:50%;width:var(--pw);transform:translateX(-50%)}
-.perf{height:12px;margin:22px -22px 0;background:radial-gradient(circle,var(--desk) 2.4px,transparent 2.9px) 6px 50%/13px 12px repeat-x}
-.tear{position:relative;margin:0 -22px -34px;padding:18px 0 40px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--soft);
-  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.tear i{display:inline-block;font-style:normal;animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
-.crease{position:fixed;top:var(--y0);left:50%;transform:translateX(-50%);width:var(--pw);height:26px;z-index:4;pointer-events:none;
-  background:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,0))}
+/* one day = one page; later days are older paper */
+.page{position:relative;width:var(--pw);margin:0 auto;padding:24px 22px 30px;background:var(--pp);
+  box-shadow:16px 0 26px -16px rgba(0,0,0,.7),-16px 0 26px -16px rgba(0,0,0,.7)}
+.page::before{content:"";position:absolute;left:0;right:0;top:-3px;height:6px;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 6.5px 3px,var(--desk) 2.4px,transparent 2.9px) 0 0/13px 6px repeat-x}
+.a0{--pp:#f7f4ec}
+.a1{--pp:#f1ead9}
+.a2{--pp:#eae0c7;background-image:radial-gradient(ellipse at 84% 16%,rgba(150,105,40,.07),transparent 38%)}
+.a3{--pp:#e4d7b7;background-image:radial-gradient(ellipse at 14% 70%,rgba(150,105,40,.09),transparent 40%),radial-gradient(ellipse at 90% 10%,rgba(150,105,40,.06),transparent 30%)}
+.a4{--pp:#dfcfaa;background-image:radial-gradient(ellipse at 70% 60%,rgba(140,95,30,.1),transparent 45%),radial-gradient(ellipse at 10% 15%,rgba(140,95,30,.08),transparent 35%)}
 
-/* receipt */
 .c{text-align:center}
-.hdr{padding-top:20px}
 .shop{font-weight:700;font-size:20px;letter-spacing:.16em}
 .meta{font-size:13px;color:var(--mid);letter-spacing:.04em}
 .cut{border:0;border-top:1.5px dashed var(--rule);margin:14px 0}
 .dbl{border:0;border-top:3px double var(--ink);margin:12px 0}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--mid);padding:6px 0 4px}
-.item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.item.imp{padding:17px 0 15px}
 .box{flex:none;font-weight:700;width:28px}
 .tx{flex:1;min-width:0}
 .nm{position:relative;display:inline-block;max-width:100%;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .ct{font-size:11px;letter-spacing:.14em;color:var(--soft);text-transform:uppercase;margin-top:3px}
+.imp .ct{margin-top:12px}
 .done .nm{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1.5px}
 .ring{position:absolute;overflow:visible;pointer-events:none;opacity:.62}
-.item.imp{padding:17px 0 15px}
-.item.imp .ct{margin-top:12px}
-.ring path{fill:none;stroke:#b8432f;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s .15s ease-out forwards}
+.ring path{fill:none;stroke:var(--red);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.ring.go path{animation:pen .95s cubic-bezier(.62,.04,.32,1) forwards}
+.ring.done path,.slice .ring path{stroke-dashoffset:0;animation:none}
 .done .ring{opacity:.25}
-@keyframes draw{to{stroke-dashoffset:0}}
-.acts{flex:none;display:flex;gap:2px;margin-top:-2px}
-.acts button{width:28px;height:28px;color:#bdb7aa;font-size:15px}
-.acts .imp.on{color:var(--red)}
+@keyframes pen{to{stroke-dashoffset:0}}
+.del{flex:none;width:28px;height:28px;margin-top:-2px;color:#bdb7aa;font-size:15px}
 .add{display:flex;gap:10px;align-items:flex-start;padding:9px 0}
 .add b{width:28px;flex:none}
 textarea{flex:1;border:0;background:transparent;resize:none;outline:none;font:inherit;font-size:16px;color:var(--ink);min-height:24px;caret-color:var(--red)}
@@ -86,134 +81,94 @@ textarea::placeholder{color:#b8b2a5}
 .wk.none{color:var(--soft)}
 .wk .p{text-align:right}
 
+/* the roll at the bottom: 3D slices of the same strip */
+.roll{position:fixed;inset:0;perspective:520px;transform-style:preserve-3d;pointer-events:none;z-index:3}
+.slice{position:absolute;left:0;right:0;overflow:hidden;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.slice .in{position:absolute;left:0;right:0;top:0;will-change:transform}
+.slice .abs{position:absolute;left:0;right:0}
+.slice .sh{position:absolute;top:0;bottom:0;left:50%;width:var(--pw);transform:translateX(-50%)}
+
+/* blade on the roll */
+.blade{position:fixed;left:50%;transform:translateX(-50%);width:calc(var(--pw) + 22px);height:4px;z-index:5;pointer-events:none;border-radius:2px;
+  background:linear-gradient(#fafafa,#c4c4c4 55%,#8e8e8e);box-shadow:0 1px 2px rgba(0,0,0,.4);opacity:.88;transition:filter .3s,opacity .3s}
+.blade::before{content:"";position:absolute;left:3px;right:3px;top:-3px;height:3px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 3L3 0L6 3Z' fill='%23d6d6d6'/%3E%3C/svg%3E") repeat-x 0 0/6px 3px}
+.blade.ready{filter:brightness(1.18) drop-shadow(0 0 5px rgba(255,255,255,.55));opacity:1}
+.blade.nudge{animation:nudge .4s ease}
+@keyframes nudge{25%{transform:translateX(calc(-50% - 3px))}75%{transform:translateX(calc(-50% + 3px))}}
+
 /* liquid glass */
 .glass{position:fixed;z-index:6;isolation:isolate;border-radius:999px;
-  background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,rgba(255,255,255,.18));
-  -webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.05);backdrop-filter:blur(16px) saturate(190%) brightness(1.05);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.22),
-    inset 0 -10px 20px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2)}
-.glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;z-index:-1;pointer-events:none;
-  background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.45),transparent 55%)}
-.chip,.tabs{pointer-events:auto}
-.tabs{bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);display:flex;padding:5px}
-.tab{position:relative;z-index:1;width:104px;padding:10px 0;font-weight:700;font-size:13px;letter-spacing:.16em;color:rgba(31,29,26,.5);text-shadow:none;transition:color .3s}
-.tab.on{color:var(--ink);text-shadow:none}
-.drop{position:absolute;top:5px;left:5px;width:104px;bottom:5px;border-radius:999px;z-index:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.78));
-  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.18);transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+  background:linear-gradient(140deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 45%,rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.35)}
+.tabs{top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);display:flex;padding:5px}
+.tab{position:relative;z-index:1;width:98px;padding:9px 0;font-weight:700;font-size:12px;letter-spacing:.16em;color:rgba(255,255,255,.7);transition:color .3s}
+.tab.on{color:var(--ink)}
+.drop{position:absolute;top:5px;left:5px;width:98px;bottom:5px;border-radius:999px;background:linear-gradient(180deg,#fff,#efeae0);
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.25);transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
 .drop.go{animation:squish .55s ease}
 @keyframes squish{30%{scale:1.18 .86}60%{scale:.95 1.05}100%{scale:1 1}}
-.chip{cursor:pointer;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);padding:9px 18px;font-weight:700;font-size:14px;letter-spacing:.1em;
-  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap}
-.chip span{opacity:.7;font-weight:400}
-.toast{bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);padding:9px 16px;font-size:13px;font-weight:700;letter-spacing:.1em;
-  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none}
+.demo{position:relative;z-index:1;padding:0 12px 0 6px;font-size:11px;letter-spacing:.14em;color:#ffcf6b}
+.toast{top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.12em;
+  color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+#probe{position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body>
+<div id="probe"></div>
+<div class="sc" id="sc"><div id="content"><div class="topsp"></div><div id="pages"></div></div></div>
 <div class="roll" id="roll"></div>
-<div class="crease"></div>
-<div class="sc" id="sc"><div id="content"><div class="sheet" id="sheet"><div class="lead"></div><div class="paper" id="paper"></div></div><div class="tail"></div></div></div>
-<div class="glass chip" id="chip">0/0 <span>·</span> 0%</div>
-<nav class="glass tabs"><span class="drop" id="drop"></span><button class="tab on" data-v="today">TODAY</button><button class="tab" data-v="score">SCORE</button></nav>
+<div class="blade" id="blade"></div>
+<nav class="glass tabs" id="tabs"><span class="drop" id="drop"></span><button class="tab on" data-v="today">TODAY</button><button class="tab" data-v="score">SCORE</button></nav>
 <div class="glass toast" id="toast"></div>
 
 <script>
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const sc = $('sc'), roll = $('roll');
-let D = null, view = 'today', offset = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sc = $('sc'), roll = $('roll'), blade = $('blade'), pagesEl = $('pages');
+const TZ = 'Asia/Kolkata';
+const keyOf = o => new Date(Date.now() + o * 864e5).toLocaleDateString('en-CA', { timeZone: TZ });
+const dateOf = o => new Date(Date.now() + o * 864e5);
+const pad = n => String(n).padStart(2, '0');
 
-/* ---------- 3D paper curl ---------- */
-const RADIUS = 56, H = 2;
-const ARC = Math.PI / 2 * RADIUS + 6, N = Math.ceil(ARC / H), LEAD = Math.ceil(ARC + 12);
-document.documentElement.style.setProperty('--lead', LEAD + 'px');
-let slices = [];
-function buildSlices() {
-  const y0 = sc.getBoundingClientRect().top;
-  roll.innerHTML = ''; slices = [];
-  for (let i = 0; i < N; i++) {
-    const s = i * H, th = s / RADIUS;
-    const el = document.createElement('div');
-    el.className = 'slice';
-    el.style.top = (y0 - H - 0.6) + 'px';
-    el.style.height = (H + 0.6) + 'px';
-    el.style.transform = `translate3d(0,${(-RADIUS * Math.sin(th)).toFixed(2)}px,${(-RADIUS * (1 - Math.cos(th))).toFixed(2)}px) rotateX(${th.toFixed(4)}rad)`;
-    const shade = 0.14 + 0.62 * (1 - Math.cos(th)) - 0.13 * Math.exp(-Math.pow((th - 0.42) / 0.16, 2));
-    el.innerHTML = `<div class="in"></div><div class="sh" style="background:rgba(0,0,0,${Math.min(.85, Math.max(0, shade)).toFixed(3)})"></div>`;
-    roll.appendChild(el);
-    slices.push({ in: el.firstChild, s });
-  }
-  syncClones();
-}
-function syncClones() {
-  const c = $('content').cloneNode(true);
-  c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  c.querySelectorAll('.ring path').forEach(p => p.style.animation = 'none');
-  c.querySelectorAll('.ring path').forEach(p => p.style.strokeDashoffset = '0');
-  const html = c.innerHTML;
-  slices.forEach(x => { x.in.innerHTML = html; });
-  curl();
-}
-function curl() {
-  const st = sc.scrollTop;
-  for (const x of slices) x.in.style.transform = `translate3d(0,${(-(st - x.s - H - 0.6)).toFixed(2)}px,0)`;
-}
-let ticking = false;
-sc.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { curl(); ticking = false; }); } }, { passive: true });
-addEventListener('resize', buildSlices);
-function unroll(dur) {
-  const max = sc.scrollHeight - sc.clientHeight;
-  const from = Math.min(max, LEAD + 460), to = LEAD, t0 = performance.now();
-  sc.scrollTop = from;
-  const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); sc.scrollTop = from + (to - from) * e; curl(); if (p < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
-
-/* ---------- data ---------- */
-const demo = (() => {
-  const day = o => { const d = new Date(Date.now() - o * 864e5); return { k: d.toISOString().slice(0, 10), l: d.toLocaleDateString('en', { weekday: 'short' }) }; };
-  let tasks = [
-    {id:'c',task:'Fa & Fo logo revisions, round 2',category:'studio',status:'pending',important:true},
-    {id:'d',task:'Causal loop map for railway project',category:'college',status:'pending',important:false},
-    {id:'f',task:'Reply to Prof. Gupta on LEAP survey',category:'research',status:'pending',important:true},
-    {id:'g',task:'Buy sketchbook',category:'personal',status:'pending',important:false},
-    {id:'a',task:'Finish LEAP research deck',category:'research',status:'done',important:true},
-    {id:'b',task:'Carousel: chai stalls of Ahmedabad',category:'content',status:'done',important:false},
-    {id:'e',task:'Gym, 45 min',category:'health',status:'done',important:false}];
-  const hist = [62, 40, null, 75, 50, 88];
-  const build = (o = 0) => {
-    const all = tasks; const tasks_ = all.filter(x => (x.off || 0) === o);
-    const done = tasks_.filter(t => t.status === 'done').length;
-    const week = hist.map((p, i) => { const d = day(6 - i); return { date: d.k, label: d.l, pct: p }; });
-    const t = day(0); week.push({ date: t.k, label: t.l, pct: tasks_.length ? Math.round(done * 100 / tasks_.length) : null });
-    const cats = {}; tasks_.forEach(x => { const c = cats[x.category] || (cats[x.category] = { name: x.category, total: 2, done: 1 }); c.total++; if (x.status === 'done') c.done++; });
-    const vd = new Date(Date.now() + o * 864e5);
-    return { today: t.k, offset: o, dateLabel: vd.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, ''), tasks: tasks_.map(x => ({ ...x })), week, categories: Object.values(cats).sort((a, b) => b.total - a.total) };
-  };
-  return {
-    getData: o => build(o || 0),
-    toggleTask: id => { tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t); return build(D ? D.offset : 0); },
-    toggleImportant: id => { tasks = tasks.map(t => t.id === id ? { ...t, important: !t.important } : t); return build(D ? D.offset : 0); },
-    deleteTask: id => { tasks = tasks.filter(t => t.id !== id); return build(D ? D.offset : 0); },
-    addTasks: (txt, o = 0) => { txt.split(/\n|,/).map(s => s.trim()).filter(Boolean).forEach(s => tasks.push({ id: Math.random().toString(36).slice(2, 8), task: s, category: 'general', status: 'pending', off: o, important: /!|important|zaroori|urgent/i.test(s) })); return build(o); }
-  };
-})();
-/* connection: #api=<exec url>&k=<key> in the link, saved on the device */
+/* ---------- connection ---------- */
 const CFG = (() => {
   const q = new URLSearchParams(location.hash.slice(1));
   let api = q.get('api'), k = q.get('k');
-  try {
-    if (api && k) localStorage.setItem('cfg', JSON.stringify({ api, k }));
-    const s = JSON.parse(localStorage.getItem('cfg') || 'null');
-    if (s) { api = s.api; k = s.k; }
-  } catch (e) {}
+  try { if (api && k) localStorage.setItem('cfg', JSON.stringify({ api, k })); const s = JSON.parse(localStorage.getItem('cfg') || 'null'); if (s) { api = s.api; k = s.k; } } catch (e) {}
   return { api, k };
 })();
 const LIVE = !!(CFG.api && CFG.k);
+const demo = (() => {
+  const days = { [keyOf(0)]: [
+    {id:'c',task:'Fa & Fo logo revisions, round 2',category:'Studio',status:'pending',important:true},
+    {id:'d',task:'Causal loop map for railway project',category:'College',status:'pending',important:false},
+    {id:'g',task:'Buy sketchbook',category:'Personal',status:'pending',important:false},
+    {id:'a',task:'Finish LEAP research deck',category:'Research',status:'done',important:true},
+    {id:'e',task:'Gym, 45 min',category:'Health',status:'done',important:false}],
+    [keyOf(1)]: [{id:'h',task:'Client call with Tushar',category:'Studio',status:'pending',important:true},{id:'i',task:'Print boards',category:'Studio',status:'pending',important:false}],
+    [keyOf(3)]: [{id:'j',task:'Submit Systems Thinking map',category:'College',status:'pending',important:false}] };
+  const hist = [62, 40, null, 75, 50, 88];
+  const build = () => {
+    const t = days[keyOf(0)] || [], dn = t.filter(x => x.status === 'done').length;
+    const week = hist.map((p, i) => ({ date: keyOf(i - 6), label: dateOf(i - 6).toLocaleDateString('en', { weekday: 'short' }), pct: p }));
+    week.push({ date: keyOf(0), label: dateOf(0).toLocaleDateString('en', { weekday: 'short' }), pct: t.length ? Math.round(dn * 100 / t.length) : null });
+    const cats = {}; Object.values(days).flat().forEach(x => { const c = cats[x.category] || (cats[x.category] = { name: x.category, total: 0, done: 0 }); c.total++; if (x.status === 'done') c.done++; });
+    return JSON.parse(JSON.stringify({ today: keyOf(0), tasks: t, days, week, categories: Object.values(cats) }));
+  };
+  const each = f => { for (const k in days) days[k] = f(days[k]); };
+  return {
+    getData: build,
+    toggleTask: id => { each(a => a.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t)); return build(); },
+    toggleImportant: id => { each(a => a.map(t => t.id === id ? { ...t, important: !t.important } : t)); return build(); },
+    deleteTask: id => { each(a => a.filter(t => t.id !== id)); return build(); },
+    addTasks: (txt, o = 0) => { const k = keyOf(o); days[k] = days[k] || []; txt.split(/\n|,/).map(s => s.trim()).filter(Boolean).forEach(s => days[k].push({ id: Math.random().toString(36).slice(2, 8), task: s, category: 'General', status: 'pending', important: /important|zaroori|urgent/i.test(s) })); return build(); }
+  };
+})();
 function call(fn, ...a) {
-  if (!LIVE) return new Promise(res => setTimeout(() => res(demo[fn](...a)), 250));
+  if (!LIVE) return new Promise(res => setTimeout(() => res(demo[fn](...a)), 200));
   return fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: CFG.k, fn, args: a }) })
     .then(r => r.json()).then(j => { if (j && j.error) throw new Error(j.error); return j; });
 }
@@ -223,228 +178,309 @@ function connect() {
   try { localStorage.setItem('cfg', JSON.stringify({ api: api.trim(), k: k.trim() })); } catch (e) {}
   location.reload();
 }
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1500); }
-const stats = d => { const total = d.tasks.length, done = d.tasks.filter(t => t.status === 'done').length; return { total, done, pct: total ? Math.round(done * 100 / total) : 0 }; };
-const pad = n => String(n).padStart(2, '0');
-function stamp() {
-  const n = new Date(), doy = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
-  return { date: n.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, ''),
-    time: n.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), no: String(doy).padStart(4, '0') };
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+const save = d => { try { localStorage.setItem('data', JSON.stringify(d)); } catch (e) {} };
+const cached = (() => { try { return JSON.parse(localStorage.getItem('data') || 'null'); } catch (e) { return null; } })();
+
+/* ---------- geometry ---------- */
+const R = 50, SH = 2.5, K = 520 / (520 + R), ARC = Math.PI / 2 * R + 6, NS = Math.ceil(ARC / SH);
+const G = { yB: 600, top: 70 };
+let slices = [], cloneSig = '';
+function layout() {
+  const cs = getComputedStyle($('probe'));
+  const st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
+  G.yB = Math.round(innerHeight - sb - 20 - R * K);
+  G.top = st + 64;
+  document.documentElement.style.setProperty('--yb', G.yB + 'px');
+  blade.style.top = (G.yB - 2) + 'px';
+  roll.style.perspectiveOrigin = `50% ${G.yB}px`;
+  roll.innerHTML = ''; slices = [];
+  for (let i = 0; i < NS; i++) {
+    const s = i * SH, th = s / R, el = document.createElement('div');
+    el.className = 'slice';
+    el.style.top = G.yB + 'px'; el.style.height = (SH + .6) + 'px';
+    el.style.transform = `translate3d(0,${(R * Math.sin(th)).toFixed(2)}px,${(-R * (1 - Math.cos(th))).toFixed(2)}px) rotateX(${(-th).toFixed(4)}rad)`;
+    const shade = .05 + .56 * (1 - Math.cos(th)) - .07 * Math.exp(-Math.pow((th - .38) / .15, 2));
+    el.innerHTML = `<div class="in"></div><div class="sh" style="background:rgba(0,0,0,${Math.min(.8, Math.max(0, shade)).toFixed(3)})"></div>`;
+    roll.appendChild(el); slices.push({ in: el.firstChild, s });
+  }
+  cloneSig = ''; curl();
 }
-const RING = '<svg class="ring"><path pathLength="1"/></svg>';
-function drawRings(root) {
-  root.querySelectorAll('.ring').forEach((svg, n) => {
+function curl() {
+  const y0 = sc.scrollTop + G.yB, y1 = y0 + ARC + 4;
+  const hit = [...pagesEl.querySelectorAll('.page')].filter(p => { const t = offTop(p); return t < y1 && t + p.offsetHeight > y0 - 2; });
+  const sig = hit.map(p => p.dataset.k + ':' + offTop(p) + ':' + p.offsetHeight + ':' + p.dataset.v).join('|');
+  if (sig !== cloneSig) {
+    cloneSig = sig;
+    const html = hit.map(p => `<div class="abs" style="top:${offTop(p)}px">${p.outerHTML.replace(/ id="[^"]*"/g, '')}</div>`).join('');
+    slices.forEach(x => { x.in.innerHTML = html; });
+  }
+  for (const x of slices) x.in.style.transform = `translate3d(0,${(-(y0 + x.s)).toFixed(2)}px,0)`;
+}
+function offTop(el) { let t = 0; while (el && el !== $('content')) { t += el.offsetTop; el = el.offsetParent; } return t; }
+
+/* ---------- state + views ---------- */
+let D = null, view = 'today', count = 5, ver = 0;
+let torn = localStorage.getItem('torn') || '';
+if (torn && torn < keyOf(0)) { torn = ''; localStorage.removeItem('torn'); }
+const firstOff = () => { let o = 0; while (torn && keyOf(o) <= torn) o++; return o; };
+const dayTasks = o => (D && D.days && D.days[keyOf(o)]) || (o === 0 && D && D.today === keyOf(0) ? D.tasks || [] : []);
+const ringSvg = id => `<svg class="ring" data-id="${esc(id)}"><path pathLength="1"/></svg>`;
+function stamp() { const n = new Date(); return { time: n.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), no: String(Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5)).padStart(4, '0') }; }
+
+function pageHTML(o) {
+  const tasks = dayTasks(o), total = tasks.length, done = tasks.filter(t => t.status === 'done').length, pct = total ? Math.round(done * 100 / total) : 0;
+  const d = dateOf(o), s = stamp();
+  const dl = d.toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, '');
+  const title = o === 0 ? 'DAILY RECEIPT' : o === 1 ? 'TOMORROW' : d.toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'long' }).toUpperCase();
+  const item = t => `<div class="item ${t.status === 'done' ? 'done' : ''} ${t.important ? 'imp' : ''}" data-t="${esc(t.id)}">
+      <span class="box">${t.status === 'done' ? '[x]' : '[ ]'}</span>
+      <div class="tx"><span class="nm">${esc(t.task)}${t.important ? ringSvg(t.id) : ''}</span><div class="ct">${esc(t.category)}</div></div>
+      <button class="del" data-d="${esc(t.id)}" aria-label="Delete">×</button></div>`;
+  const pend = tasks.filter(t => t.status !== 'done').sort((a, b) => b.important - a.important), dn = tasks.filter(t => t.status === 'done');
+  const totals = o === 0
+    ? `<div class="ln"><span>Items</span><span>${pad(total)}</span></div><div class="ln"><span>Done</span><span>${pad(done)}</span></div><div class="ln"><span>Pending</span><span>${pad(total - done)}</span></div><hr class="dbl"><div class="ln total"><span>Total done</span><span>${pct}%</span></div>`
+    : `<div class="ln"><span>Planned</span><span>${pad(total)}</span></div>`;
+  return `<section class="page a${Math.min(o, 4)}" data-k="${keyOf(o)}" data-o="${o}" data-v="${ver}">
+    <div class="c"><div class="shop">${title}</div><div class="meta">${dl}</div><div class="meta">${o === 0 ? s.time + ' &nbsp;·&nbsp; NO. ' + s.no : 'DAY ' + (o + 1)}</div></div>
+    <hr class="cut"><div class="lbl">TO DO</div>
+    ${pend.map(item).join('') || `<div class="empty">${o ? 'Nothing planned.' : 'Nothing yet.'}</div>`}
+    <div class="add"><b>&gt;</b><textarea rows="1" data-o="${o}" placeholder="${o ? 'plan something…' : 'add item…'}"></textarea></div>
+    ${dn.length ? `<hr class="cut"><div class="lbl">DONE</div>${dn.map(item).join('')}` : ''}
+    <hr class="cut">${totals}</section>`;
+}
+function scoreHTML() {
+  const t = dayTasks(0), total = t.length, done = t.filter(x => x.status === 'done').length, pct = total ? Math.round(done * 100 / total) : 0;
+  const wk = (D.week || []).filter(w => w.pct != null);
+  const avg = wk.length ? Math.round(wk.reduce((a, w) => a + w.pct, 0) / wk.length) : null;
+  const diff = avg != null && total ? pct - avg : null;
+  const week = (D.week || []).map(w => { const c = w.pct == null ? 0 : Math.round(w.pct / 10);
+    return `<div class="wk ${w.date === keyOf(0) ? 'today' : ''} ${w.pct == null ? 'none' : ''}"><span>${esc(w.label)}</span><span class="cells">${Array.from({ length: 10 }, (_, i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span><span class="p">${w.pct == null ? '--' : w.pct + '%'}</span></div>`; }).join('');
+  const rows = list => { const mx = Math.max(1, ...list.map(c => c.total));
+    return list.sort((a, b) => b.total - a.total).map(c => `<div class="wk"><span style="white-space:nowrap">${esc(c.name)}</span><span></span><span class="p">${c.done}/${c.total}</span></div>
+      <div class="cells" style="margin:0 0 8px;grid-template-columns:repeat(${mx},1fr)">${Array.from({ length: c.total }, (_, i) => `<i class="${i < c.done ? 'on' : ''}"></i>`).join('')}</div>`).join(''); };
+  const tc = {}; t.forEach(x => { const c = tc[x.category] || (tc[x.category] = { name: x.category, total: 0, done: 0 }); c.total++; if (x.status === 'done') c.done++; });
+  return `<section class="page a0" data-k="score" data-v="${ver}">
+    <div class="c"><div class="shop">SUMMARY</div><div class="meta">${dateOf(0).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, '')}</div></div>
+    <hr class="cut"><div class="c lbl">TODAY</div><div class="c big">${pct}<small>%</small></div>
+    <div class="c meta">${total ? `${done} OF ${total} DONE` : 'NO PLAN YET'}${diff == null ? '' : ` · <span class="${diff < 0 ? 'neg' : ''}">${diff >= 0 ? '+' : ''}${diff} VS AVG</span>`}</div>
+    <hr class="cut"><div class="lbl">BY CATEGORY · TODAY</div>${rows(Object.values(tc)) || '<div class="empty">Nothing yet.</div>'}
+    <hr class="cut"><div class="lbl">LAST 7 DAYS</div>${week}
+    <hr class="dbl"><div class="ln total"><span>7-day avg</span><span>${avg == null ? '--' : avg + '%'}</span></div>
+    <hr class="cut"><div class="lbl">BY CATEGORY · 7 DAYS</div>${rows((D.categories || []).slice()) || '<div class="empty">Nothing yet.</div>'}</section>`;
+}
+function render() {
+  ver++;
+  if (view === 'today') { const f = firstOff(); let h = ''; for (let o = f; o < f + count; o++) h += pageHTML(o); pagesEl.innerHTML = h; }
+  else pagesEl.innerHTML = scoreHTML();
+  afterDOM();
+}
+function afterDOM() { drawRings(); observeRings(); cloneSig = ''; curl(); bladeState(); }
+function keep(fn) { const st = sc.scrollTop; fn(); sc.scrollTop = st; curl(); }
+function morePages() {
+  if (view !== 'today' || !D) return;
+  if (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 900) return;
+  const f = firstOff(); let h = ''; ver++;
+  for (let o = f + count; o < f + count + 4; o++) h += pageHTML(o);
+  count += 4; pagesEl.insertAdjacentHTML('beforeend', h); afterDOM();
+}
+
+/* ---------- pen circle ---------- */
+const drawn = new Set();
+let io = null;
+function drawRings() {
+  pagesEl.querySelectorAll('.ring').forEach((svg, n) => {
     const nm = svg.parentNode, W = nm.offsetWidth, H = nm.offsetHeight;
     const w = W * 1.16 + 16, h = H * 1.55 + 12, cx = w / 2, cy = h / 2, rx = w / 2 - 2, ry = h / 2 - 2;
     const seed = (nm.textContent.length * 7 + n) % 10 / 10, pts = [];
     for (let i = 0; i <= 72; i++) {
-      const a = -1.9 + (Math.PI * 2 + 0.5) * i / 72;
-      const wob = 1 + 0.025 * Math.sin(3 * a + seed * 6) - 0.035 * i / 72;
+      const a = -1.9 + (Math.PI * 2 + .5) * i / 72, wob = 1 + .025 * Math.sin(3 * a + seed * 6) - .035 * i / 72;
       pts.push((cx + rx * wob * Math.cos(a)).toFixed(1) + ' ' + (cy + ry * wob * Math.sin(a) + 1.5 * i / 72).toFixed(1));
     }
-    svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
-    svg.setAttribute('width', w.toFixed(1)); svg.setAttribute('height', h.toFixed(1));
+    svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`); svg.setAttribute('width', w.toFixed(1)); svg.setAttribute('height', h.toFixed(1));
     svg.style.left = (-(w - W) / 2) + 'px'; svg.style.top = (-(h - H) / 2) + 'px';
     svg.firstChild.setAttribute('d', 'M' + pts.join(' L'));
   });
 }
+function observeRings() {
+  if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target.classList.contains('go')) {
+    const r = e.target; setTimeout(() => { r.classList.add('go'); drawn.add(r.dataset.id); }, 250); io.unobserve(r); } }), { root: sc, threshold: .9 });
+  pagesEl.querySelectorAll('.ring').forEach(r => { if (drawn.has(r.dataset.id)) r.classList.add('done'); else io.observe(r); });
+}
 
-/* ---------- views ---------- */
-function todayView(d) {
-  const { total, done, pct } = stats(d), s = stamp();
-  const item = t => `<div class="item ${t.status === 'done' ? 'done' : ''} ${t.important ? 'imp' : ''}" data-t="${esc(t.id)}">
-      <span class="box">${t.status === 'done' ? '[x]' : '[ ]'}</span>
-      <div class="tx"><span class="nm">${esc(t.task)}${t.important ? RING : ''}</span><div class="ct">${esc(t.category)}</div></div>
-      <div class="acts"><button data-d="${esc(t.id)}" aria-label="Delete">×</button></div></div>`;
-  const pend = d.tasks.filter(t => t.status !== 'done').sort((a, b) => b.important - a.important), dn = d.tasks.filter(t => t.status === 'done');
-  const off = d.offset || 0, when = off === 0 ? '' : off === 1 ? 'TOMORROW' : 'IN ' + off + ' DAYS';
-  return `<div class="hdr c"><div class="shop">${off ? 'PLANNED' : 'DAILY RECEIPT'}</div><div class="meta">${d.dateLabel || s.date}</div><div class="meta">${off ? when : s.time + ' &nbsp;·&nbsp; NO. ' + s.no}</div></div>
-    <hr class="cut">
-    <div id="list">
-      <div class="lbl">TO DO</div>
-      ${pend.map(item).join('') || '<div class="empty">Nothing yet.</div>'}
-      <div class="add"><b>&gt;</b><textarea id="in" rows="1" placeholder="add item…"></textarea></div>
-      ${dn.length ? `<hr class="cut"><div class="lbl">DONE</div>${dn.map(item).join('')}` : ''}
-    </div>
-    <hr class="cut">
-    <div class="ln"><span>Items</span><span id="tI">${pad(total)}</span></div>
-    <div class="ln"><span>Done</span><span id="tD">${pad(done)}</span></div>
-    <div class="ln"><span>Pending</span><span id="tP">${pad(total - done)}</span></div>
-    <hr class="dbl">
-    <div class="ln total"><span>Total done</span><span id="tT">${pct}%</span></div>
-    <div class="perf"></div>
-    <div class="tear" id="tear">✂ &nbsp;PULL SIDEWAYS TO TEAR&nbsp; <i>→</i></div>`;
-}
-function scoreView(d) {
-  const { total, done, pct } = stats(d), s = stamp();
-  const wk = d.week.filter(w => w.pct != null);
-  const avg = wk.length ? Math.round(wk.reduce((a, w) => a + w.pct, 0) / wk.length) : null;
-  const diff = avg != null && total ? pct - avg : null;
-  const week = d.week.map(w => { const c = w.pct == null ? 0 : Math.round(w.pct / 10);
-    return `<div class="wk ${w.date === d.today ? 'today' : ''} ${w.pct == null ? 'none' : ''}"><span>${esc(w.label)}</span>
-      <span class="cells">${Array.from({ length: 10 }, (_, i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span><span class="p">${w.pct == null ? '--' : w.pct + '%'}</span></div>`; }).join('');
-  const tc = {}; d.tasks.forEach(t => { const c = tc[t.category] || (tc[t.category] = { name: t.category, total: 0, done: 0 }); c.total++; if (t.status === 'done') c.done++; });
-  const catRows = list => { const mx = Math.max(1, ...list.map(c => c.total));
-    return list.sort((a, b) => b.total - a.total).map(c => `<div class="wk"><span style="grid-column:1/2;white-space:nowrap;overflow:visible">${esc(c.name)}</span><span></span><span class="p">${c.done}/${c.total}</span></div>
-      <div class="cells" style="margin:0 0 8px;grid-template-columns:repeat(${mx},1fr)">${Array.from({ length: c.total }, (_, i) => `<i class="${i < c.done ? 'on' : ''}"></i>`).join('')}</div>`).join(''); };
-  const todayCats = catRows(Object.values(tc)), cats = catRows(d.categories.slice());
-  return `<div class="hdr c"><div class="shop">SUMMARY</div><div class="meta">${s.date}</div><div class="meta">${s.time} &nbsp;·&nbsp; NO. ${s.no}</div></div>
-    <hr class="cut">
-    <div class="c lbl">TODAY</div>
-    <div class="c big">${pct}<small>%</small></div>
-    <div class="c meta">${total ? `${done} OF ${total} DONE` : 'NO PLAN YET'}${diff == null ? '' : ` · <span class="${diff < 0 ? 'neg' : ''}">${diff >= 0 ? '+' : ''}${diff} VS AVG</span>`}</div>
-    <hr class="cut">
-    <div class="lbl">BY CATEGORY · TODAY</div>${todayCats || '<div class="empty">Nothing yet.</div>'}
-    <hr class="cut">
-    <div class="lbl">LAST 7 DAYS</div>${week}
-    <hr class="dbl">
-    <div class="ln total"><span>7-day avg</span><span>${avg == null ? '--' : avg + '%'}</span></div>
-    <hr class="cut">
-    <div class="lbl">BY CATEGORY · 7 DAYS</div>${cats || '<div class="empty">Nothing yet.</div>'}`;
-}
-function chip(d) {
-  const s = stats(d), off = d.offset || 0;
-  $('chip').innerHTML = off ? `↺ TODAY <span>· ${off === 1 ? 'TMRW' : '+' + off + 'D'} ${s.total}</span>` : `${s.done}/${s.total} <span>·</span> ${s.pct}%` + (LIVE ? '' : ' <span>· DEMO</span>');
-}
-$('chip').onclick = () => { if (!LIVE) return connect(); if (offset) goTo(0); };
-function render(d) {
-  D = d; chip(d);
-  $('paper').innerHTML = view === 'today' ? todayView(d) : scoreView(d);
-  drawRings($('paper')); bind(); bindTear(); syncClones();
-}
-function totals() {
-  const s = stats(D); chip(D);
-  $('tI').textContent = pad(s.total); $('tD').textContent = pad(s.done); $('tP').textContent = pad(s.total - s.done); $('tT').textContent = s.pct + '%';
-}
-function bind() {
-  const list = $('list');
-  if (list) list.onclick = e => {
-    if (lp.fired) { lp.fired = false; return; }
-    const del = e.target.closest('[data-d]');
-    if (del) { const id = del.dataset.d; keep(() => render({ ...D, tasks: D.tasks.filter(t => t.id !== id) })); call('deleteTask', id, offset).then(x => { D = x; }).catch(() => toast('SYNC FAILED')); return; }
-    const it = e.target.closest('[data-t]'); if (!it) return;
-    const id = it.dataset.t;
-    it.classList.toggle('done');
-    it.querySelector('.box').textContent = it.classList.contains('done') ? '[x]' : '[ ]';
-    D = { ...D, tasks: D.tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t) };
-    totals(); syncClones();
-    if (navigator.vibrate) navigator.vibrate(8);
-    call('toggleTask', id, offset).then(x => { D = x; }).catch(() => { toast('SYNC FAILED'); load(); });
-  };
-  if (list) {
-    list.onpointerdown = e => {
-      const it = e.target.closest('[data-t]'); if (!it || e.target.closest('[data-d]')) return;
-      clearTimeout(lp.t);
-      lp.t = setTimeout(() => {
-        lp.fired = true; const id = it.dataset.t;
-        if (navigator.vibrate) navigator.vibrate(15);
-        keep(() => render({ ...D, tasks: D.tasks.map(t => t.id === id ? { ...t, important: !t.important } : t) }));
-        call('toggleImportant', id, offset).then(x => { D = x; }).catch(() => toast('SYNC FAILED'));
-      }, 550);
-    };
-    list.onpointerup = list.onpointercancel = list.onpointerleave = () => clearTimeout(lp.t);
-    list.oncontextmenu = e => e.preventDefault();
-  }
-  const inp = $('in');
-  if (inp) {
-    inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; };
-    inp.onkeydown = e => {
-      if (e.key !== 'Enter' || e.shiftKey) return;
-      e.preventDefault();
-      const v = inp.value.trim(); if (!v) return;
-      inp.disabled = true; inp.value = ''; inp.placeholder = 'printing…';
-      call('addTasks', v, offset).then(x => { keep(() => render(x)); const i = $('in'); i && i.focus(); })
-        .catch(() => { inp.disabled = false; inp.value = v; toast('COULD NOT ADD'); });
-    };
-  }
-}
-const lp = { t: 0, fired: false };
-
-/* ---------- tear-off ---------- */
-const T = { on: false, x0: 0, p: 0, dir: 1, busy: false, last: 0 };
-const JAG = Array.from({ length: 41 }, (_, i) => (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1);
-function rip(p) {
-  const sh = $('sheet'); if (!sh) return;
-  if (p <= 0) { sh.style.clipPath = ''; sh.style.transform = ''; return; }
-  const W = sh.offsetWidth, H = sh.offsetHeight + 60, ry = sc.scrollTop, dir = T.dir, tw = W * p, n = 40, pts = [];
-  for (let i = 0; i <= n * p + 1e-6; i++) {
-    const x = Math.min(tw, W * i / n), y = ry + 1.5 + JAG[i] * 5.5 + (i % 2) * 1.5;
-    pts.push([dir > 0 ? x : W - x, y]);
-  }
-  const edge = dir > 0 ? tw : W - tw;
-  const poly = dir > 0 ? [[0, H], ...pts, [edge, ry], [W, ry], [W, H]] : [[W, H], ...pts, [edge, ry], [0, ry], [0, H]];
-  sh.style.clipPath = 'polygon(' + poly.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
-  sh.style.transformOrigin = `${dir > 0 ? W : 0}px ${ry}px`;
-  const ease = p * p * (3 - 2 * p);
-  sh.style.transform = `translate(${dir * p * 6}px,${ease * 14}px) rotate(${dir * ease * 6}deg)`;
-  const step = Math.floor(p * 12);
-  if (step !== T.last) { T.last = step; if (navigator.vibrate) navigator.vibrate(4); }
-}
-function tween(from, to, ms, easeFn, each) {
+/* ---------- motion helpers ---------- */
+function tween(from, to, ms, ease, each) {
   return new Promise(res => { const t0 = performance.now();
-    const f = t => { const k = Math.min(1, (t - t0) / ms); each(from + (to - from) * easeFn(k)); k < 1 ? requestAnimationFrame(f) : res(); };
+    const f = t => { const k = Math.min(1, (t - t0) / ms); each(from + (to - from) * ease(k)); k < 1 ? requestAnimationFrame(f) : res(); };
     requestAnimationFrame(f); });
 }
-const outBack = k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
-function bindTear() {
-  const h = $('tear'); if (!h) return;
-  h.onpointerdown = e => { if (T.busy) return; T.on = true; T.x0 = e.clientX; T.p = 0; T.last = 0; h.setPointerCapture(e.pointerId); h.style.cursor = 'grabbing'; };
-  h.onpointermove = e => {
-    if (!T.on) return;
-    const dx = e.clientX - T.x0; if (Math.abs(dx) < 4) return;
-    T.dir = dx > 0 ? 1 : -1; T.p = Math.min(1, Math.abs(dx) / (h.offsetWidth * .7)); rip(T.p);
-  };
-  h.onpointerup = h.onpointercancel = () => {
-    if (!T.on) return; T.on = false; h.style.cursor = '';
-    if (T.p > .45) finishTear(); else { T.busy = true; tween(T.p, 0, 380, outBack, rip).then(() => { rip(0); T.busy = false; }); }
-  };
+const outQuart = k => 1 - Math.pow(1 - k, 4), outBack = k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+const rest = () => Math.max(0, G.yB - G.top);
+function feed(ms) { sc.scrollTop = 0; return tween(0, rest(), ms, outQuart, v => { sc.scrollTop = v; curl(); }); }
+
+/* ---------- tear at the perforation, against the blade ---------- */
+function alignedPage() {
+  const st = sc.scrollTop, list = [...pagesEl.children];
+  for (let i = 1; i < list.length; i++) { const vy = offTop(list[i]) - st; if (Math.abs(vy - G.yB) < 10) return list[i]; }
+  return null;
+}
+function bladeState() { blade.classList.toggle('ready', view === 'today' && !!alignedPage()); }
+const T = { id: null, x0: 0, y0: 0, mode: null, p: 0, dir: 1, wrap: null, pg: null, busy: false, step: 0 };
+const JIT = Array.from({ length: 64 }, (_, i) => ((Math.sin(i * 91.7) * 43758.55) % 1 + 1) % 1 - .5);
+function startTear(pg) {
+  const wrap = document.createElement('div'); wrap.className = 'tearwrap';
+  const above = [...pagesEl.children].slice(0, [...pagesEl.children].indexOf(pg));
+  pagesEl.insertBefore(wrap, above[0]); above.forEach(n => wrap.appendChild(n));
+  T.wrap = wrap; T.pg = pg; T.step = 0; sc.style.overflowY = 'hidden';
+}
+function rip(p) {
+  const w = T.wrap; if (!w) return;
+  if (p <= 0) { w.style.clipPath = ''; w.style.transform = ''; return; }
+  const W = w.offsetWidth, Hb = w.offsetHeight, page = w.lastElementChild, L = page.offsetLeft, PW = page.offsetWidth, dir = T.dir;
+  const holes = []; for (let cx = L + 6.5; cx < L + PW; cx += 13) holes.push(cx);
+  const torn = PW * p, edge = dir > 0 ? L + torn : L + PW - torn, r = 2.65, pts = [];
+  const inTorn = x => dir > 0 ? x <= edge : x >= edge;
+  const seq = dir > 0 ? holes : holes.slice().reverse();
+  pts.push([dir > 0 ? 0 : W, Hb]);
+  seq.forEach((cx, i) => {
+    if (!inTorn(cx)) return;
+    const a0 = dir > 0 ? Math.PI : 0, a1 = dir > 0 ? 0 : Math.PI;
+    for (let j = 0; j <= 6; j++) { const a = a0 + (a1 - a0) * j / 6; pts.push([cx + r * Math.cos(a), Hb - r * Math.sin(a)]); }
+    const mid = cx + dir * 6.5; if (inTorn(mid)) pts.push([mid, Hb + JIT[i % 64] * 1.2]);
+  });
+  pts.push([edge, Hb], [edge, Hb + 60]);
+  const far = dir > 0 ? W : 0;
+  const poly = [[dir > 0 ? 0 : W, -9999], ...pts, [far, Hb + 60], [far, -9999]];
+  w.style.clipPath = 'polygon(' + poly.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
+  const e = p * p * (3 - 2 * p);
+  w.style.transformOrigin = `${dir > 0 ? L + PW : L}px ${Hb}px`;
+  w.style.transform = `translate(${dir * p * 4}px,${-e * 10}px) rotate(${dir * e * 4.5}deg)`;
+  const st = Math.floor(p * 14); if (st !== T.step) { T.step = st; if (navigator.vibrate) navigator.vibrate(3); }
+}
+function unwrap() {
+  const w = T.wrap; if (!w) return;
+  [...w.children].forEach(n => pagesEl.insertBefore(n, w)); w.remove(); T.wrap = null; sc.style.overflowY = '';
+}
+function endTear() {
+  if (T.p > .42) return finishTear();
+  T.busy = true;
+  tween(T.p, 0, 380, outBack, rip).then(() => { rip(0); unwrap(); T.busy = false; });
 }
 function finishTear() {
   T.busy = true;
-  tween(T.p, 1, 170 * (1 - T.p) + 60, k => k * k, rip).then(() => {
-    if (navigator.vibrate) navigator.vibrate([12, 30, 18]);
-    const sh = $('sheet'), d = T.dir, from = sh.style.transform;
-    const blank = '<div class="sheet" style="height:6000px;box-shadow:none"></div>';
-    slices.forEach(x => { x.in.innerHTML = blank; });
-    const fall = sh.animate([
+  tween(T.p, 1, 150 * (1 - T.p) + 70, k => k * k, rip).then(() => {
+    if (navigator.vibrate) navigator.vibrate([10, 25, 16]);
+    const w = T.wrap, d = T.dir, from = w.style.transform, lastK = w.lastElementChild.dataset.k;
+    w.animate([
       { transform: from },
-      { transform: `translate(${d * 34}px,${innerHeight * .18}px) rotate(${d * 11}deg)`, offset: .3 },
-      { transform: `translate(${d * 8}px,${innerHeight * .5}px) rotate(${d * 3}deg)`, offset: .6 },
-      { transform: `translate(${d * 90}px,${innerHeight * 1.25}px) rotate(${d * 24}deg)` }
-    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.8,.5)', fill: 'forwards' });
-    fall.finished.then(() => goTo((D.offset || 0) + 1, true));
+      { transform: `translate(${d * 26}px,-26px) rotate(${d * 7}deg)`, offset: .22 },
+      { transform: `translate(${d * innerWidth * 1.1}px,${-innerHeight * .55}px) rotate(${d * 34}deg)`, opacity: .2 }
+    ], { duration: 780, easing: 'cubic-bezier(.45,0,.75,.35)', fill: 'forwards' }).finished.then(() => {
+      torn = lastK; localStorage.setItem('torn', torn);
+      T.wrap.remove(); T.wrap = null; sc.style.overflowY = '';
+      render(); feed(950).then(() => { T.busy = false; });
+    });
   });
 }
-function goTo(o, afterTear) {
-  T.busy = true;
-  const sh = $('sheet');
-  if (!afterTear) { sc.style.transition = 'opacity .25s'; sc.style.opacity = '0'; }
-  call('getData', o).then(x => {
-    offset = o;
-    sh.getAnimations().forEach(a => a.cancel()); sh.style.clipPath = ''; sh.style.transform = '';
-    render(x); sc.style.transition = ''; sc.style.opacity = '1'; unroll(1150);
-    setTimeout(() => { T.busy = false; }, 1150);
-  }).catch(() => { toast('COULD NOT LOAD'); sh.getAnimations().forEach(a => a.cancel()); rip(0); sc.style.opacity = '1'; render(D); T.busy = false; });
-  if (afterTear) sc.style.opacity = '0';
-}
-function keep(fn) { const st = sc.scrollTop; fn(); sc.scrollTop = st; curl(); }
+sc.addEventListener('pointerdown', e => {
+  if (T.busy || view !== 'today' || e.target.closest('textarea,button')) return;
+  T.id = e.pointerId; T.x0 = e.clientX; T.y0 = e.clientY; T.mode = null; T.p = 0;
+});
+sc.addEventListener('pointermove', e => {
+  if (e.pointerId !== T.id) return;
+  const dx = e.clientX - T.x0, dy = e.clientY - T.y0;
+  if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(lp.t);
+  if (!T.mode) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const pg = alignedPage();
+      if (!pg) { T.mode = 'none'; blade.classList.remove('nudge'); void blade.offsetWidth; blade.classList.add('nudge'); return; }
+      T.mode = 'tear'; startTear(pg); try { sc.setPointerCapture(e.pointerId); } catch (_) {}
+    } else if (Math.abs(dy) > 10) T.mode = 'scroll';
+    return;
+  }
+  if (T.mode !== 'tear') return;
+  T.dir = dx > 0 ? 1 : -1; T.p = Math.min(1, Math.abs(dx) / (sc.clientWidth * .7)); rip(T.p);
+});
+const up = e => { if (e.pointerId !== T.id) return; T.id = null; if (T.mode === 'tear') { lp.fired = true; endTear(); } };
+sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
 
-/* tabs with liquid drop */
-const tabs = [...document.querySelectorAll('.tab')];
-tabs.forEach((b, i) => b.onclick = () => {
-  if (b.dataset.v === view || !D) return;
-  view = b.dataset.v;
-  tabs.forEach(x => x.classList.toggle('on', x === b));
-  const dr = $('drop'); dr.style.transform = `translateX(${i * 104}px)`; dr.classList.remove('go'); void dr.offsetWidth; dr.classList.add('go');
-  if (view === 'score' && offset) { offset = 0; call('getData', 0).then(x => { render(x); unroll(1000); }); return; }
-  render(D); unroll(1000);
+/* gentle snap: a perforation near the blade settles exactly on it */
+let touching = false, idle = 0;
+sc.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+sc.addEventListener('touchend', () => { touching = false; queueSnap(); }, { passive: true });
+function queueSnap() { clearTimeout(idle); idle = setTimeout(snap, 140); }
+function snap() {
+  if (touching || T.busy || T.wrap || view !== 'today') return;
+  const st = sc.scrollTop, list = [...pagesEl.children];
+  let best = null;
+  for (let i = 1; i < list.length; i++) { const dy = offTop(list[i]) - st - G.yB; if (Math.abs(dy) < 44 && (!best || Math.abs(dy) < Math.abs(best))) best = dy; }
+  if (best && Math.abs(best) > .5) tween(st, st + best, 260, outQuart, v => { sc.scrollTop = v; curl(); }).then(bladeState);
+}
+let ticking = false;
+sc.addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(() => { curl(); bladeState(); morePages(); ticking = false; }); }
+  queueSnap();
+}, { passive: true });
+
+/* ---------- task interactions ---------- */
+const lp = { t: 0, fired: false };
+function mutate(id, fn) {
+  for (const k in D.days || {}) D.days[k] = D.days[k].map(t => t.id === id ? fn(t) : t).filter(Boolean);
+  D.tasks = (D.days || {})[keyOf(0)] || D.tasks; keep(render);
+}
+function sync(p) { p.then(x => { D = x; save(x); }).catch(() => { toast('SYNC FAILED'); refresh(); }); }
+pagesEl.addEventListener('click', e => {
+  if (lp.fired) { lp.fired = false; return; }
+  const del = e.target.closest('[data-d]');
+  if (del) { const id = del.dataset.d; mutate(id, () => null); sync(call('deleteTask', id)); return; }
+  const it = e.target.closest('[data-t]'); if (!it) return;
+  const id = it.dataset.t;
+  if (navigator.vibrate) navigator.vibrate(8);
+  mutate(id, t => ({ ...t, status: t.status === 'done' ? 'pending' : 'done' })); sync(call('toggleTask', id));
+});
+pagesEl.addEventListener('pointerdown', e => {
+  const it = e.target.closest('[data-t]'); if (!it || e.target.closest('[data-d]')) return;
+  clearTimeout(lp.t);
+  lp.t = setTimeout(() => { lp.fired = true; const id = it.dataset.t; if (navigator.vibrate) navigator.vibrate(15);
+    mutate(id, t => ({ ...t, important: !t.important })); sync(call('toggleImportant', id)); }, 550);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => pagesEl.addEventListener(ev, () => clearTimeout(lp.t)));
+pagesEl.addEventListener('contextmenu', e => e.preventDefault());
+pagesEl.addEventListener('input', e => { const t = e.target; if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
+pagesEl.addEventListener('keydown', e => {
+  const t = e.target; if (t.tagName !== 'TEXTAREA' || e.key !== 'Enter' || e.shiftKey) return;
+  e.preventDefault();
+  const v = t.value.trim(), o = Number(t.dataset.o) || 0; if (!v) return;
+  t.value = ''; t.placeholder = 'printing…'; t.disabled = true;
+  call('addTasks', v, o).then(x => { D = x; save(x); keep(render); const n = pagesEl.querySelector(`textarea[data-o="${o}"]`); n && n.focus(); })
+    .catch(() => { t.disabled = false; t.value = v; toast('COULD NOT ADD'); });
 });
 
-function load(first) {
-  call('getData', offset).then(x => { if (first) { render(x); unroll(1300); } else keep(() => render(x)); }).catch(() => toast('COULD NOT LOAD'));
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { buildSlices(); sc.scrollTop = LEAD; load(true); });
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('.tab')];
+tabs.forEach((b, i) => b.onclick = () => {
+  if (T.busy || !D) return;
+  if (b.dataset.v === view) {
+    if (view === 'today' && torn) { torn = ''; localStorage.removeItem('torn'); render(); feed(900); toast('TODAY REPRINTED'); }
+    return;
+  }
+  view = b.dataset.v;
+  tabs.forEach(x => x.classList.toggle('on', x === b));
+  const dr = $('drop'); dr.style.transform = `translateX(${i * 98}px)`; dr.classList.remove('go'); void dr.offsetWidth; dr.classList.add('go');
+  render(); feed(900);
+});
+if (!LIVE) { const d = document.createElement('button'); d.className = 'demo'; d.textContent = 'DEMO'; d.onclick = connect; $('tabs').appendChild(d); }
+
+/* ---------- start: paint instantly, then refresh ---------- */
+function refresh() { return call('getData').then(x => { D = x; save(x); if (!T.busy && !T.wrap) keep(render); }).catch(() => toast('OFFLINE · SHOWING SAVED')); }
+layout();
+D = (LIVE && cached) || (LIVE ? { days: {}, tasks: [], week: [], categories: [] } : demo.getData());
+render(); feed(800);
+refresh();
+addEventListener('resize', () => { layout(); keep(render); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+if (document.fonts) document.fonts.ready.then(() => keep(render));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
