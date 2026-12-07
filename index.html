@@ -113,6 +113,40 @@ textarea::placeholder{color:#b8b2a5}
 .toast{top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.12em;
   color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+/* bills board */
+.roll,.blade{transition:opacity .35s}
+body.bills .roll,body.bills .blade{opacity:0}
+body.bills .topsp{display:none}
+body.bills .sc{height:100%!important}
+.board{padding:calc(env(safe-area-inset-top) + 74px) 0 80px}
+.board>.page{margin-bottom:8px}
+.btitle{width:var(--pw);margin:40px auto 16px;color:#d8d1c1;font-size:12px;font-weight:700;letter-spacing:.24em;display:flex;justify-content:space-between;text-shadow:none}
+.btitle span{color:#7d786e}
+.week{width:var(--pw);margin:0 auto 34px}
+.wlabel{color:#8a857b;font-size:11px;letter-spacing:.2em;margin:0 0 14px 2px;text-shadow:none}
+.stack{position:relative;transition:height .55s cubic-bezier(.3,1.2,.5,1);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bill{position:absolute;left:12%;top:14px;width:76%;height:172px;overflow:hidden;padding:20px 16px 0;background:var(--pp);
+  box-shadow:0 8px 18px rgba(0,0,0,.5);transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,1.25,.5,1);animation:drop .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes drop{from{opacity:0;translate:0 -24px}}
+.bill .bd{font-size:11px;letter-spacing:.18em;color:var(--mid)}
+.bill .bn{font-weight:700;font-size:17px;letter-spacing:.12em}
+.bill .bt{font-size:12px;line-height:1.55;margin-top:10px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill .bt.x{color:var(--soft);text-decoration:line-through}
+.bill .bf{position:absolute;left:16px;right:16px;bottom:12px;font-size:11px;letter-spacing:.14em;color:var(--mid);display:flex;justify-content:space-between}
+.bill.empty-day{opacity:.72}
+.stamp{position:absolute;right:12px;top:16px;transform:rotate(-11deg);border:2px solid var(--red);color:var(--red);padding:1px 7px;border-radius:3px;
+  font-weight:700;font-size:17px;letter-spacing:.04em;opacity:.78;mix-blend-mode:multiply}
+.clip{position:absolute;left:50%;top:0;width:58px;height:30px;margin-left:-29px;z-index:60;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.modal{position:fixed;inset:0;z-index:8;background:rgba(12,11,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 64px) 0 60px;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal.on{opacity:1;pointer-events:auto}
+.modal .page{transform:translateY(50px) rotate(-1.2deg);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.modal.on .page{transform:none}
+.modal .page .stamp{top:20px;right:14px;font-size:24px;padding:2px 10px}
+.bill .bt,.bill .bf{transition:opacity .3s}
+.stack:not(.open) .bill.u .bt,.stack:not(.open) .bill.u .bf,.stack:not(.open) .bill.u .stamp{opacity:0}
+.tab.thak{animation:thak .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thak{40%{transform:scale(1.25)}}
 #probe{position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
@@ -121,8 +155,9 @@ textarea::placeholder{color:#b8b2a5}
 <div class="sc" id="sc"><div id="content"><div class="topsp"></div><div id="pages"></div></div></div>
 <div class="roll" id="roll"></div>
 <div class="blade" id="blade"></div>
-<nav class="glass tabs" id="tabs"><span class="drop" id="drop"></span><button class="tab on" data-v="today">TODAY</button><button class="tab" data-v="score">SCORE</button></nav>
+<nav class="glass tabs" id="tabs"><span class="drop" id="drop"></span><button class="tab on" data-v="today">TODAY</button><button class="tab" data-v="bills">BILLS</button></nav>
 <div class="glass toast" id="toast"></div>
+<div class="modal" id="modal"></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -151,12 +186,15 @@ const demo = (() => {
     [keyOf(1)]: [{id:'h',task:'Client call with Tushar',category:'Studio',status:'pending',important:true},{id:'i',task:'Print boards',category:'Studio',status:'pending',important:false}],
     [keyOf(3)]: [{id:'j',task:'Submit Systems Thinking map',category:'College',status:'pending',important:false}] };
   const hist = [62, 40, null, 75, 50, 88];
+  const pool = ['Moodboard for Fa & Fo', 'LEAP interview notes', 'Gym', 'Railway station site visit', 'Carousel draft', 'Reply to Dishant', 'Sketch 10 thumbnails', 'Read 20 pages', 'Client invoice', 'Render entrance views'];
+  const history = {};
+  for (let o = -1; o >= -12; o--) { if (o === -4) continue; const n = 2 + (o * -7) % 4; history[keyOf(o)] = Array.from({ length: n }, (_, i) => ({ id: 'h' + o + i, task: pool[(i * 3 - o) % pool.length], category: ['Studio', 'Research', 'Health', 'College'][i % 4], status: (i + o) % 3 ? 'done' : 'pending', important: i === 0 && o % 2 === 0 })); }
   const build = () => {
     const t = days[keyOf(0)] || [], dn = t.filter(x => x.status === 'done').length;
     const week = hist.map((p, i) => ({ date: keyOf(i - 6), label: dateOf(i - 6).toLocaleDateString('en', { weekday: 'short' }), pct: p }));
     week.push({ date: keyOf(0), label: dateOf(0).toLocaleDateString('en', { weekday: 'short' }), pct: t.length ? Math.round(dn * 100 / t.length) : null });
     const cats = {}; Object.values(days).flat().forEach(x => { const c = cats[x.category] || (cats[x.category] = { name: x.category, total: 0, done: 0 }); c.total++; if (x.status === 'done') c.done++; });
-    return JSON.parse(JSON.stringify({ today: keyOf(0), tasks: t, days, week, categories: Object.values(cats) }));
+    return JSON.parse(JSON.stringify({ today: keyOf(0), tasks: t, days, history, week, categories: Object.values(cats) }));
   };
   const each = f => { for (const k in days) days[k] = f(days[k]); };
   return {
@@ -269,10 +307,67 @@ function scoreHTML() {
     <hr class="dbl"><div class="ln total"><span>7-day avg</span><span>${avg == null ? '--' : avg + '%'}</span></div>
     <hr class="cut"><div class="lbl">BY CATEGORY · 7 DAYS</div>${rows((D.categories || []).slice()) || '<div class="empty">Nothing yet.</div>'}</section>`;
 }
+const CLIP = '<svg class="clip" viewBox="0 0 58 30"><defs><linearGradient id="cm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#9c9c9c"/><stop offset="1" stop-color="#5d5d5d"/></linearGradient></defs><path d="M17 15V5a5 5 0 0 1 10 0v4M41 15V5a5 5 0 0 0-10 0v4" fill="none" stroke="url(#cm)" stroke-width="2.2" stroke-linecap="round"/><path d="M9 13h40l-4 15H13z" fill="#1d1d1d"/><path d="M11 14h36" stroke="#555" stroke-width="1"/></svg>';
+const seedOf = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
+const histTasks = o => o === 0 ? dayTasks(0) : ((D.history || {})[keyOf(o)] || []);
+const openWeeks = new Set();
+function billDays() {
+  const keys = [...Object.keys(D.history || {}), ...Object.keys(D.days || {})].sort();
+  const first = keys[0]; const out = [];
+  if (torn && torn >= keyOf(0)) out.push(0);
+  for (let o = -1; o >= -41; o--) { if (!first || keyOf(o) < first) break; out.push(o); }
+  return out;
+}
+const tfFor = (i, open, sd) => open ? `translate(${i % 2 ? 26 : -26}%,${Math.floor(i / 2) * 118}px) scale(.62) rotate(${(sd - .5) * 2}deg)` : `translate(${(sd - .5) * 10}px,${i * 15}px) rotate(${(sd - .5) * 5}deg)`;
+const stackH = (n, open) => open ? Math.ceil(n / 2) * 118 + 30 : 14 + 172 + (n - 1) * 15 + 10;
+function miniBill(o, i, n, wk) {
+  const t = histTasks(o), total = t.length, done = t.filter(x => x.status === 'done').length, pct = total ? Math.round(done * 100 / total) : 0;
+  const d = dateOf(o), k = keyOf(o), sd = seedOf(k), age = Math.min(4, 1 + Math.floor(-o / 3));
+  const tf = tfFor(i, openWeeks.has(wk), sd);
+  const lines = t.slice().sort((a, b) => (a.status === 'done') - (b.status === 'done')).slice(0, 4)
+    .map(x => `<div class="bt ${x.status === 'done' ? 'x' : ''}">${x.status === 'done' ? '[x]' : '[ ]'} ${esc(x.task)}</div>`).join('');
+  return `<div class="bill a${age} ${total ? '' : 'empty-day'} ${i ? 'u' : ''}" data-bo="${o}" data-sd="${sd}" style="z-index:${n - i};transform:${tf};animation-delay:${i * 40}ms">
+    <div class="bd">${d.toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short' }).toUpperCase()}</div>
+    <div class="bn">${d.toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'long' }).toUpperCase()}</div>
+    ${total ? `<div class="stamp">${pct === 100 ? 'PAID' : pct + '%'}</div>` : ''}
+    ${lines || '<div class="bt x">no plan</div>'}
+    <div class="bf"><span>${done}/${total} DONE</span><span>NO. ${String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5)).padStart(4, '0')}</span></div></div>`;
+}
+function billsHTML() {
+  const list = billDays(), weeks = [];
+  list.forEach(o => { const dow = (dateOf(o).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' }) + '').slice(0, 3);
+    const idx = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(dow), wk = keyOf(o - idx);
+    let w = weeks.find(x => x.k === wk); if (!w) weeks.push(w = { k: wk, o: o - idx, days: [] }); w.days.push(o); });
+  const stacks = weeks.map(w => {
+    const n = w.days.length, open = openWeeks.has(w.k);
+    const h = stackH(n, open);
+    const lab = dateOf(w.o).toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short' }).toUpperCase();
+    return `<div class="week"><div class="wlabel">WEEK OF ${lab} · ${n} ${n === 1 ? 'BILL' : 'BILLS'}</div>
+      <div class="stack ${open ? 'open' : ''}" data-wk="${w.k}" style="height:${h}px">${CLIP}${w.days.map((o, i) => miniBill(o, i, n, w.k)).join('')}</div></div>`;
+  }).join('');
+  return `<div class="board">${scoreHTML()}<div class="btitle">PINNED BILLS<span>${list.length} ${list.length === 1 ? 'DAY' : 'DAYS'}</span></div>
+    ${stacks || '<div class="btitle" style="justify-content:center;color:#7d786e;font-weight:400;letter-spacing:.12em">TEAR TODAY\'S RECEIPT TO PIN IT HERE</div>'}</div>`;
+}
+function openBill(o) {
+  const t = histTasks(o), total = t.length, done = t.filter(x => x.status === 'done').length, pct = total ? Math.round(done * 100 / total) : 0;
+  const d = dateOf(o), age = o === 0 ? 0 : Math.min(4, 1 + Math.floor(-o / 3));
+  const row = x => `<div class="item ${x.status === 'done' ? 'done' : ''} ${x.important ? 'imp' : ''}"><span class="box">${x.status === 'done' ? '[x]' : '[ ]'}</span>
+    <div class="tx"><span class="nm">${esc(x.task)}${x.important ? ringSvg('m' + x.id) : ''}</span><div class="ct">${esc(x.category)}</div></div></div>`;
+  const m = $('modal');
+  m.innerHTML = `<section class="page a${age}"><div class="c"><div class="shop">DAILY RECEIPT</div><div class="meta">${d.toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, '')}</div></div>
+    ${total ? `<div class="stamp">${pct === 100 ? 'PAID' : pct + '%'}</div>` : ''}
+    <hr class="cut">${t.map(row).join('') || '<div class="empty">No plan this day.</div>'}
+    <hr class="cut"><div class="ln"><span>Items</span><span>${pad(total)}</span></div><div class="ln"><span>Done</span><span>${pad(done)}</span></div>
+    <hr class="dbl"><div class="ln total"><span>Total done</span><span>${pct}%</span></div></section>`;
+  m.classList.add('on');
+  requestAnimationFrame(() => { drawRings(m); m.querySelectorAll('.ring').forEach((r, i) => setTimeout(() => r.classList.add('go'), 350 + i * 150)); });
+}
+$('modal').addEventListener('click', () => $('modal').classList.remove('on'));
 function render() {
   ver++;
   if (view === 'today') { const f = firstOff(); let h = ''; for (let o = f; o < f + count; o++) h += pageHTML(o); pagesEl.innerHTML = h; }
-  else pagesEl.innerHTML = scoreHTML();
+  else pagesEl.innerHTML = billsHTML();
+  document.body.classList.toggle('bills', view === 'bills');
   afterDOM();
 }
 function afterDOM() { drawRings(); observeRings(); cloneSig = ''; curl(); bladeState(); }
@@ -288,8 +383,8 @@ function morePages() {
 /* ---------- pen circle ---------- */
 const drawn = new Set();
 let io = null;
-function drawRings() {
-  pagesEl.querySelectorAll('.ring').forEach((svg, n) => {
+function drawRings(root = pagesEl) {
+  root.querySelectorAll('.ring').forEach((svg, n) => {
     const nm = svg.parentNode, W = nm.offsetWidth, H = nm.offsetHeight;
     const w = W * 1.16 + 16, h = H * 1.55 + 12, cx = w / 2, cy = h / 2, rx = w / 2 - 2, ry = h / 2 - 2;
     const seed = (nm.textContent.length * 7 + n) % 10 / 10, pts = [];
@@ -371,11 +466,18 @@ function finishTear() {
   tween(T.p, 1, 150 * (1 - T.p) + 70, k => k * k, rip).then(() => {
     if (navigator.vibrate) navigator.vibrate([10, 25, 16]);
     const w = T.wrap, d = T.dir, from = w.style.transform, lastK = w.lastElementChild.dataset.k;
+    const tb = tabs[1].getBoundingClientRect(), page = w.lastElementChild, Hb = w.offsetHeight;
+    const top0 = offTop(w) - sc.scrollTop, Px = d > 0 ? page.offsetLeft + page.offsetWidth : page.offsetLeft, Py = top0 + Hb;
+    const cx = page.offsetLeft + page.offsetWidth / 2, cy = top0 + Math.max(Hb - 260, Hb / 2), S = .05;
+    const tx = tb.left + tb.width / 2 - Px - S * (cx - Px), ty = tb.top + tb.height / 2 - Py - S * (cy - Py);
     w.animate([
       { transform: from },
-      { transform: `translate(${d * 26}px,-26px) rotate(${d * 7}deg)`, offset: .22 },
-      { transform: `translate(${d * innerWidth * 1.1}px,${-innerHeight * .55}px) rotate(${d * 34}deg)`, opacity: .2 }
-    ], { duration: 780, easing: 'cubic-bezier(.45,0,.75,.35)', fill: 'forwards' }).finished.then(() => {
+      { transform: `translate(${d * 22}px,-34px) rotate(${d * 8}deg)`, offset: .2 },
+      { transform: `translate(${tx * .55}px,${ty * .4}px) rotate(${d * -10}deg) scale(.45)`, offset: .62 },
+      { transform: `translate(${tx}px,${ty}px) rotate(${d * 6}deg) scale(${S})`, opacity: .6 }
+    ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).finished.then(() => {
+      tabs[1].classList.remove('thak'); void tabs[1].offsetWidth; tabs[1].classList.add('thak');
+      if (navigator.vibrate) navigator.vibrate(20); toast('PINNED TO BILLS');
       torn = lastK; localStorage.setItem('torn', torn);
       T.wrap.remove(); T.wrap = null; sc.style.overflowY = '';
       render(); feed(950).then(() => { T.busy = false; });
@@ -430,6 +532,16 @@ function mutate(id, fn) {
 }
 function sync(p) { p.then(x => { D = x; save(x); }).catch(() => { toast('SYNC FAILED'); refresh(); }); }
 pagesEl.addEventListener('click', e => {
+  if (view === 'bills') {
+    const st = e.target.closest('.stack'); if (!st) return;
+    const wk = st.dataset.wk, bill = e.target.closest('.bill');
+    if (openWeeks.has(wk) && bill) return openBill(Number(bill.dataset.bo));
+    openWeeks.has(wk) ? openWeeks.delete(wk) : openWeeks.add(wk);
+    const open = openWeeks.has(wk), bills = [...st.querySelectorAll('.bill')];
+    st.style.height = stackH(bills.length, open) + 'px'; st.classList.toggle('open', open);
+    bills.forEach((b, i) => { b.style.animation = 'none'; b.style.transform = tfFor(i, open, Number(b.dataset.sd)); });
+    if (navigator.vibrate) navigator.vibrate(6); return;
+  }
   if (lp.fired) { lp.fired = false; return; }
   const del = e.target.closest('[data-d]');
   if (del) { const id = del.dataset.d; mutate(id, () => null); sync(call('deleteTask', id)); return; }
@@ -467,7 +579,8 @@ tabs.forEach((b, i) => b.onclick = () => {
   view = b.dataset.v;
   tabs.forEach(x => x.classList.toggle('on', x === b));
   const dr = $('drop'); dr.style.transform = `translateX(${i * 98}px)`; dr.classList.remove('go'); void dr.offsetWidth; dr.classList.add('go');
-  render(); feed(900);
+  render();
+  if (view === 'today') feed(900); else sc.scrollTop = 0;
 });
 if (!LIVE) { const d = document.createElement('button'); d.className = 'demo'; d.textContent = 'DEMO'; d.onclick = connect; $('tabs').appendChild(d); }
 
