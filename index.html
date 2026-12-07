@@ -17,14 +17,15 @@
 :root{--desk:#1a1917;--paper:#f7f4ec;--ink:#1f1d1a;--mid:#6c675e;--soft:#a39e93;--rule:#cdc6b6;--red:#d2352b;
   --y0:calc(env(safe-area-inset-top) + 96px);--pw:min(380px,calc(100% - 36px))}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--desk)}
+html,body{height:100%;overflow:hidden;background:var(--desk);overscroll-behavior:none}
 body{font:15px/1.5 "Courier Prime","Courier New",monospace;color:var(--ink);-webkit-font-smoothing:antialiased;text-shadow:0 0 .5px rgba(31,29,26,.55)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:inherit}
 
 /* flat sheet */
-.sc{position:fixed;left:0;right:0;top:var(--y0);bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:2}
+.sc{position:fixed;left:0;right:0;top:var(--y0);bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:2}
 .sc::-webkit-scrollbar{display:none}
-.paper{position:relative;width:var(--pw);margin:0 auto;background:var(--paper);padding:0 22px 26px;box-shadow:0 0 34px rgba(0,0,0,.45)}
+.sheet{position:relative;width:var(--pw);margin:0 auto;background:var(--paper);box-shadow:0 0 34px rgba(0,0,0,.45);will-change:transform}
+.paper{position:relative;background:var(--paper);padding:0 22px 26px}
 .paper{padding-bottom:34px}
 .paper::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 8px 10px,transparent 7px,var(--paper) 7.5px) 0 0/16px 10px repeat-x;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
 .lead{height:var(--lead)}
@@ -35,6 +36,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .slice{position:absolute;left:0;right:0;overflow:hidden;transform-origin:50% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .slice .in{position:absolute;left:0;right:0;top:0;will-change:transform}
 .slice .sh{position:absolute;top:0;bottom:0;left:50%;width:var(--pw);transform:translateX(-50%)}
+.perf{height:12px;margin:22px -22px 0;background:radial-gradient(circle,var(--desk) 2.4px,transparent 2.9px) 6px 50%/13px 12px repeat-x}
+.tear{position:relative;margin:0 -22px -34px;padding:18px 0 40px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--soft);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.tear i{display:inline-block;font-style:normal;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
 .crease{position:fixed;top:var(--y0);left:50%;transform:translateX(-50%);width:var(--pw);height:26px;z-index:4;pointer-events:none;
   background:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,0))}
 
@@ -108,7 +114,7 @@ textarea::placeholder{color:#b8b2a5}
 <body>
 <div class="roll" id="roll"></div>
 <div class="crease"></div>
-<div class="sc" id="sc"><div id="content"><div class="lead"></div><div class="paper" id="paper"></div><div class="tail"></div></div></div>
+<div class="sc" id="sc"><div id="content"><div class="sheet" id="sheet"><div class="lead"></div><div class="paper" id="paper"></div></div><div class="tail"></div></div></div>
 <div class="glass chip" id="chip">0/0 <span>·</span> 0%</div>
 <nav class="glass tabs"><span class="drop" id="drop"></span><button class="tab on" data-v="today">TODAY</button><button class="tab" data-v="score">SCORE</button></nav>
 <div class="glass toast" id="toast"></div>
@@ -117,7 +123,7 @@ textarea::placeholder{color:#b8b2a5}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 const sc = $('sc'), roll = $('roll');
-let D = null, view = 'today';
+let D = null, view = 'today', offset = 0;
 
 /* ---------- 3D paper curl ---------- */
 const RADIUS = 56, H = 2;
@@ -177,19 +183,21 @@ const demo = (() => {
     {id:'b',task:'Carousel: chai stalls of Ahmedabad',category:'content',status:'done',important:false},
     {id:'e',task:'Gym, 45 min',category:'health',status:'done',important:false}];
   const hist = [62, 40, null, 75, 50, 88];
-  const build = () => {
-    const done = tasks.filter(t => t.status === 'done').length;
+  const build = (o = 0) => {
+    const all = tasks; const tasks_ = all.filter(x => (x.off || 0) === o);
+    const done = tasks_.filter(t => t.status === 'done').length;
     const week = hist.map((p, i) => { const d = day(6 - i); return { date: d.k, label: d.l, pct: p }; });
-    const t = day(0); week.push({ date: t.k, label: t.l, pct: tasks.length ? Math.round(done * 100 / tasks.length) : null });
-    const cats = {}; tasks.forEach(x => { const c = cats[x.category] || (cats[x.category] = { name: x.category, total: 2, done: 1 }); c.total++; if (x.status === 'done') c.done++; });
-    return { today: t.k, tasks: tasks.map(x => ({ ...x })), week, categories: Object.values(cats).sort((a, b) => b.total - a.total) };
+    const t = day(0); week.push({ date: t.k, label: t.l, pct: tasks_.length ? Math.round(done * 100 / tasks_.length) : null });
+    const cats = {}; tasks_.forEach(x => { const c = cats[x.category] || (cats[x.category] = { name: x.category, total: 2, done: 1 }); c.total++; if (x.status === 'done') c.done++; });
+    const vd = new Date(Date.now() + o * 864e5);
+    return { today: t.k, offset: o, dateLabel: vd.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().replace(/,/g, ''), tasks: tasks_.map(x => ({ ...x })), week, categories: Object.values(cats).sort((a, b) => b.total - a.total) };
   };
   return {
-    getData: build,
-    toggleTask: id => { tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t); return build(); },
-    toggleImportant: id => { tasks = tasks.map(t => t.id === id ? { ...t, important: !t.important } : t); return build(); },
-    deleteTask: id => { tasks = tasks.filter(t => t.id !== id); return build(); },
-    addTasks: txt => { txt.split(/\n|,/).map(s => s.trim()).filter(Boolean).forEach(s => tasks.push({ id: Math.random().toString(36).slice(2, 8), task: s, category: 'general', status: 'pending', important: /!|important|zaroori|urgent/i.test(s) })); return build(); }
+    getData: o => build(o || 0),
+    toggleTask: id => { tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t); return build(D ? D.offset : 0); },
+    toggleImportant: id => { tasks = tasks.map(t => t.id === id ? { ...t, important: !t.important } : t); return build(D ? D.offset : 0); },
+    deleteTask: id => { tasks = tasks.filter(t => t.id !== id); return build(D ? D.offset : 0); },
+    addTasks: (txt, o = 0) => { txt.split(/\n|,/).map(s => s.trim()).filter(Boolean).forEach(s => tasks.push({ id: Math.random().toString(36).slice(2, 8), task: s, category: 'general', status: 'pending', off: o, important: /!|important|zaroori|urgent/i.test(s) })); return build(o); }
   };
 })();
 /* connection: #api=<exec url>&k=<key> in the link, saved on the device */
@@ -249,7 +257,8 @@ function todayView(d) {
       <div class="tx"><span class="nm">${esc(t.task)}${t.important ? RING : ''}</span><div class="ct">${esc(t.category)}</div></div>
       <div class="acts"><button data-d="${esc(t.id)}" aria-label="Delete">×</button></div></div>`;
   const pend = d.tasks.filter(t => t.status !== 'done').sort((a, b) => b.important - a.important), dn = d.tasks.filter(t => t.status === 'done');
-  return `<div class="hdr c"><div class="shop">DAILY RECEIPT</div><div class="meta">${s.date}</div><div class="meta">${s.time} &nbsp;·&nbsp; NO. ${s.no}</div></div>
+  const off = d.offset || 0, when = off === 0 ? '' : off === 1 ? 'TOMORROW' : 'IN ' + off + ' DAYS';
+  return `<div class="hdr c"><div class="shop">${off ? 'PLANNED' : 'DAILY RECEIPT'}</div><div class="meta">${d.dateLabel || s.date}</div><div class="meta">${off ? when : s.time + ' &nbsp;·&nbsp; NO. ' + s.no}</div></div>
     <hr class="cut">
     <div id="list">
       <div class="lbl">TO DO</div>
@@ -262,7 +271,9 @@ function todayView(d) {
     <div class="ln"><span>Done</span><span id="tD">${pad(done)}</span></div>
     <div class="ln"><span>Pending</span><span id="tP">${pad(total - done)}</span></div>
     <hr class="dbl">
-    <div class="ln total"><span>Total done</span><span id="tT">${pct}%</span></div>`;
+    <div class="ln total"><span>Total done</span><span id="tT">${pct}%</span></div>
+    <div class="perf"></div>
+    <div class="tear" id="tear">✂ &nbsp;PULL SIDEWAYS TO TEAR&nbsp; <i>→</i></div>`;
 }
 function scoreView(d) {
   const { total, done, pct } = stats(d), s = stamp();
@@ -291,12 +302,15 @@ function scoreView(d) {
     <hr class="cut">
     <div class="lbl">BY CATEGORY · 7 DAYS</div>${cats || '<div class="empty">Nothing yet.</div>'}`;
 }
-function chip(d) { const s = stats(d); $('chip').innerHTML = `${s.done}/${s.total} <span>·</span> ${s.pct}%` + (LIVE ? '' : ' <span>· DEMO</span>'); }
-$('chip').onclick = () => { if (!LIVE) connect(); };
+function chip(d) {
+  const s = stats(d), off = d.offset || 0;
+  $('chip').innerHTML = off ? `↺ TODAY <span>· ${off === 1 ? 'TMRW' : '+' + off + 'D'} ${s.total}</span>` : `${s.done}/${s.total} <span>·</span> ${s.pct}%` + (LIVE ? '' : ' <span>· DEMO</span>');
+}
+$('chip').onclick = () => { if (!LIVE) return connect(); if (offset) goTo(0); };
 function render(d) {
   D = d; chip(d);
   $('paper').innerHTML = view === 'today' ? todayView(d) : scoreView(d);
-  drawRings($('paper')); bind(); syncClones();
+  drawRings($('paper')); bind(); bindTear(); syncClones();
 }
 function totals() {
   const s = stats(D); chip(D);
@@ -307,7 +321,7 @@ function bind() {
   if (list) list.onclick = e => {
     if (lp.fired) { lp.fired = false; return; }
     const del = e.target.closest('[data-d]');
-    if (del) { const id = del.dataset.d; keep(() => render({ ...D, tasks: D.tasks.filter(t => t.id !== id) })); call('deleteTask', id).then(x => { D = x; }).catch(() => toast('SYNC FAILED')); return; }
+    if (del) { const id = del.dataset.d; keep(() => render({ ...D, tasks: D.tasks.filter(t => t.id !== id) })); call('deleteTask', id, offset).then(x => { D = x; }).catch(() => toast('SYNC FAILED')); return; }
     const it = e.target.closest('[data-t]'); if (!it) return;
     const id = it.dataset.t;
     it.classList.toggle('done');
@@ -315,7 +329,7 @@ function bind() {
     D = { ...D, tasks: D.tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t) };
     totals(); syncClones();
     if (navigator.vibrate) navigator.vibrate(8);
-    call('toggleTask', id).then(x => { D = x; }).catch(() => { toast('SYNC FAILED'); load(); });
+    call('toggleTask', id, offset).then(x => { D = x; }).catch(() => { toast('SYNC FAILED'); load(); });
   };
   if (list) {
     list.onpointerdown = e => {
@@ -325,7 +339,7 @@ function bind() {
         lp.fired = true; const id = it.dataset.t;
         if (navigator.vibrate) navigator.vibrate(15);
         keep(() => render({ ...D, tasks: D.tasks.map(t => t.id === id ? { ...t, important: !t.important } : t) }));
-        call('toggleImportant', id).then(x => { D = x; }).catch(() => toast('SYNC FAILED'));
+        call('toggleImportant', id, offset).then(x => { D = x; }).catch(() => toast('SYNC FAILED'));
       }, 550);
     };
     list.onpointerup = list.onpointercancel = list.onpointerleave = () => clearTimeout(lp.t);
@@ -339,12 +353,80 @@ function bind() {
       e.preventDefault();
       const v = inp.value.trim(); if (!v) return;
       inp.disabled = true; inp.value = ''; inp.placeholder = 'printing…';
-      call('addTasks', v).then(x => { keep(() => render(x)); const i = $('in'); i && i.focus(); })
+      call('addTasks', v, offset).then(x => { keep(() => render(x)); const i = $('in'); i && i.focus(); })
         .catch(() => { inp.disabled = false; inp.value = v; toast('COULD NOT ADD'); });
     };
   }
 }
 const lp = { t: 0, fired: false };
+
+/* ---------- tear-off ---------- */
+const T = { on: false, x0: 0, p: 0, dir: 1, busy: false, last: 0 };
+const JAG = Array.from({ length: 41 }, (_, i) => (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1);
+function rip(p) {
+  const sh = $('sheet'); if (!sh) return;
+  if (p <= 0) { sh.style.clipPath = ''; sh.style.transform = ''; return; }
+  const W = sh.offsetWidth, H = sh.offsetHeight + 60, ry = sc.scrollTop, dir = T.dir, tw = W * p, n = 40, pts = [];
+  for (let i = 0; i <= n * p + 1e-6; i++) {
+    const x = Math.min(tw, W * i / n), y = ry + 1.5 + JAG[i] * 5.5 + (i % 2) * 1.5;
+    pts.push([dir > 0 ? x : W - x, y]);
+  }
+  const edge = dir > 0 ? tw : W - tw;
+  const poly = dir > 0 ? [[0, H], ...pts, [edge, ry], [W, ry], [W, H]] : [[W, H], ...pts, [edge, ry], [0, ry], [0, H]];
+  sh.style.clipPath = 'polygon(' + poly.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
+  sh.style.transformOrigin = `${dir > 0 ? W : 0}px ${ry}px`;
+  const ease = p * p * (3 - 2 * p);
+  sh.style.transform = `translate(${dir * p * 6}px,${ease * 14}px) rotate(${dir * ease * 6}deg)`;
+  const step = Math.floor(p * 12);
+  if (step !== T.last) { T.last = step; if (navigator.vibrate) navigator.vibrate(4); }
+}
+function tween(from, to, ms, easeFn, each) {
+  return new Promise(res => { const t0 = performance.now();
+    const f = t => { const k = Math.min(1, (t - t0) / ms); each(from + (to - from) * easeFn(k)); k < 1 ? requestAnimationFrame(f) : res(); };
+    requestAnimationFrame(f); });
+}
+const outBack = k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+function bindTear() {
+  const h = $('tear'); if (!h) return;
+  h.onpointerdown = e => { if (T.busy) return; T.on = true; T.x0 = e.clientX; T.p = 0; T.last = 0; h.setPointerCapture(e.pointerId); h.style.cursor = 'grabbing'; };
+  h.onpointermove = e => {
+    if (!T.on) return;
+    const dx = e.clientX - T.x0; if (Math.abs(dx) < 4) return;
+    T.dir = dx > 0 ? 1 : -1; T.p = Math.min(1, Math.abs(dx) / (h.offsetWidth * .7)); rip(T.p);
+  };
+  h.onpointerup = h.onpointercancel = () => {
+    if (!T.on) return; T.on = false; h.style.cursor = '';
+    if (T.p > .45) finishTear(); else { T.busy = true; tween(T.p, 0, 380, outBack, rip).then(() => { rip(0); T.busy = false; }); }
+  };
+}
+function finishTear() {
+  T.busy = true;
+  tween(T.p, 1, 170 * (1 - T.p) + 60, k => k * k, rip).then(() => {
+    if (navigator.vibrate) navigator.vibrate([12, 30, 18]);
+    const sh = $('sheet'), d = T.dir, from = sh.style.transform;
+    const blank = '<div class="sheet" style="height:6000px;box-shadow:none"></div>';
+    slices.forEach(x => { x.in.innerHTML = blank; });
+    const fall = sh.animate([
+      { transform: from },
+      { transform: `translate(${d * 34}px,${innerHeight * .18}px) rotate(${d * 11}deg)`, offset: .3 },
+      { transform: `translate(${d * 8}px,${innerHeight * .5}px) rotate(${d * 3}deg)`, offset: .6 },
+      { transform: `translate(${d * 90}px,${innerHeight * 1.25}px) rotate(${d * 24}deg)` }
+    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.8,.5)', fill: 'forwards' });
+    fall.finished.then(() => goTo((D.offset || 0) + 1, true));
+  });
+}
+function goTo(o, afterTear) {
+  T.busy = true;
+  const sh = $('sheet');
+  if (!afterTear) { sc.style.transition = 'opacity .25s'; sc.style.opacity = '0'; }
+  call('getData', o).then(x => {
+    offset = o;
+    sh.getAnimations().forEach(a => a.cancel()); sh.style.clipPath = ''; sh.style.transform = '';
+    render(x); sc.style.transition = ''; sc.style.opacity = '1'; unroll(1150);
+    setTimeout(() => { T.busy = false; }, 1150);
+  }).catch(() => { toast('COULD NOT LOAD'); sh.getAnimations().forEach(a => a.cancel()); rip(0); sc.style.opacity = '1'; render(D); T.busy = false; });
+  if (afterTear) sc.style.opacity = '0';
+}
 function keep(fn) { const st = sc.scrollTop; fn(); sc.scrollTop = st; curl(); }
 
 /* tabs with liquid drop */
@@ -354,11 +436,12 @@ tabs.forEach((b, i) => b.onclick = () => {
   view = b.dataset.v;
   tabs.forEach(x => x.classList.toggle('on', x === b));
   const dr = $('drop'); dr.style.transform = `translateX(${i * 104}px)`; dr.classList.remove('go'); void dr.offsetWidth; dr.classList.add('go');
+  if (view === 'score' && offset) { offset = 0; call('getData', 0).then(x => { render(x); unroll(1000); }); return; }
   render(D); unroll(1000);
 });
 
 function load(first) {
-  call('getData').then(x => { if (first) { render(x); unroll(1300); } else keep(() => render(x)); }).catch(() => toast('COULD NOT LOAD'));
+  call('getData', offset).then(x => { if (first) { render(x); unroll(1300); } else keep(() => render(x)); }).catch(() => toast('COULD NOT LOAD'));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { buildSlices(); sc.scrollTop = LEAD; load(true); });
